@@ -1,6 +1,7 @@
 <?php if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 
-$this->need("modules/comment-util.php");
+$this->need("modules/libs/comment.php");
+
 if (!function_exists('fuwari_comments_render')) {
     function fuwari_comments_render($archive)
     {

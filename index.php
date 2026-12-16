@@ -2,10 +2,10 @@
 /**
  * ✨一款清新的 Typecho 主题
  *
- * @package fuwari Theme
+ * @package Fuwari
  * @author YxlaGyb
  * @version 0.1
- * @link https://github.com/YxlaGyb/fuwari-ty
+ * @link https://github.com/YxlaGyb/Fuwari-Typecho-Theme
  */
 
 if (!defined('__TYPECHO_ROOT_DIR__')) exit; 

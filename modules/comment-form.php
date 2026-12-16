@@ -1,6 +1,6 @@
 <?php if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 
-require_once('modules/libs/comment.php');
+require_once('libs/comment.php');
 
 $_cOptions = $this->options;
 $_cUser = $this->user;
