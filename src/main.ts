@@ -10,6 +10,7 @@ import "./styles/transition.css";
 import "./styles/markdown.css";
 import "./styles/photoswipe.css";
 import "./styles/comment.css";
+import "./styles/reactions.css";
 
 import "overlayscrollbars/overlayscrollbars.css";
 import "photoswipe/style.css";
@@ -25,6 +26,7 @@ import SwupScriptsPlugin from "@swup/scripts-plugin";
 
 import { mountSearch, mountDisplaySettings, mountToc, clearToc } from "./preact";
 import { mountComments } from "./comments";
+import { initReactions } from "./reactions";
 import {
   OverlayScrollbars,
   // ScrollbarsHidingPlugin,
@@ -120,20 +122,17 @@ function mountWidgets() {
   if (counterContainer) {
     mountCounter(counterContainer as HTMLElement);
   }
-  //   挂载搜索框
   const searchContainer = document.querySelector("#search");
   if (searchContainer) {
     mountSearch(searchContainer as HTMLElement);
   }
-  //   挂载主题色设置
   const displaySettingsContainer = document.querySelector("#display-setting");
   if (displaySettingsContainer) {
     mountDisplaySettings(displaySettingsContainer as HTMLElement);
   }
-  //   挂载目录（结构上把挂载交给 updateToc，避免与初始逻辑分叉）
   updateToc();
-  //   挂载评论区
   mountComments();
+  initReactions();
 }
 
 // 初始化 admonition 笔记块（输出结构匹配原版 rehype-component-admonition）
@@ -570,6 +569,7 @@ const setup = () => {
     loadButtonScript();
     updateToc();
     mountComments();
+    initReactions();
   });
   swup.hooks.on("visit:start", (visit) => {
     // toggle is-home class based on target URL (matching original Fuwari pattern)

@@ -1,0 +1,92 @@
+.gh-reactions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gh-add,
+.gh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--btn-content);
+  background: transparent;
+  border: 1px solid var(--line-color);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background-color .15s, box-shadow .15s;
+}
+.gh-badge[hidden] {
+  display: none;
+}
+.gh-add:hover,
+.gh-badge:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.gh-add:active,
+.gh-badge:active {
+  background: rgba(208, 215, 222, 0.24);
+}
+.gh-badge.selected {
+  border-color: var(--primary);
+}
+.gh-emoji {
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1;
+}
+.gh-count {
+  font-size: 12px;
+  line-height: 20px;
+}
+.gh-panel {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  background: var(--float-panel-bg);
+  border: 1px solid var(--line-color);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(140, 149, 159, 0.2);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .15s, transform .15s;
+  z-index: 50;
+}
+.gh-panel.open {
+  opacity: 1;
+  transform: translateY(0);
+}
+.gh-items {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.gh-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color .1s, border-color .1s;
+}
+.gh-item:hover {
+  background: rgba(234, 238, 242, 0.5);
+}
+.dark .gh-item:hover {
+  background: rgba(177, 186, 196, 0.12);
+}
+.gh-item.selected {
+  border-color: var(--primary);
+}

@@ -13,9 +13,6 @@ if (!in_array($_bannerMode, ['banner', 'hidden', 'fullscreen'], true)) {
 }
 $this->BANNER_MODE = $_bannerMode;
 $_bannerOn = $_bannerMode !== 'hidden';
-$_bannerHeight = $_bannerMode === 'fullscreen' ? 100 : 35;
-$_bannerHeightHome = $_bannerMode === 'fullscreen' ? 100 : 65;
-$_bannerExtend = $_bannerMode === 'fullscreen' ? 0 : 30;
 ?>
 <!DOCTYPE html>
 <html lang="zh" class="bg-[var(--page-bg)] text-[14px] transition md:text-[16px]" data-overlayscrollbars-initialize>
@@ -49,63 +46,13 @@ $_siteFaviconUrl = \Typecho\Common::url('favicon.ico', $this->options->siteUrl);
     <link rel="apple-touch-icon" href="<?php echo htmlspecialchars($_appleTouchIconUrl, ENT_QUOTES, 'UTF-8'); ?>">
     <link rel="alternate" type="application/rss+xml" title="<?php echo $this->options->authorName; ?>" href="<?php echo $this->options->feedUrl; ?>" />
     <link rel="alternate" type="application/atom+xml" title="<?php echo $this->options->authorName; ?>" href="<?php echo $this->options->feedAtomUrl; ?>" />
-    <script>
-      (function () {
-        const DEFAULT_THEME = "<?php echo $this->options->colorScheme; ?>" || "auto";
-        const LIGHT_MODE = "light";
-        const DARK_MODE = "dark";
-        const AUTO_MODE = "auto";
-        const BANNER_HEIGHT = <?php echo $_bannerHeight; ?>;
-        const BANNER_HEIGHT_EXTEND = <?php echo $_bannerExtend; ?>;
-        const BANNER_HEIGHT_HOME = <?php echo $_bannerHeightHome; ?>;
-        const PAGE_WIDTH = 75;
-        const configHue = <?php echo (int)$this->options->themeColorHue; ?> || 250;
-        const banner_position = "<?php echo $this->options->bannerPosition; ?>" || "center";
-        const bannerOffsetByPosition = {
-          top: `${BANNER_HEIGHT_EXTEND}vh`,
-          center: `${BANNER_HEIGHT_EXTEND / 2}vh`,
-          bottom: "0",
-        };
-        const bannerOffset = bannerOffsetByPosition[banner_position || "center"];
-        const theme = localStorage.getItem("color-scheme-fuwari") || DEFAULT_THEME;
-        switch (theme) {
-          case LIGHT_MODE:
-            document.documentElement.classList.remove("dark");
-            break;
-          case DARK_MODE:
-            document.documentElement.classList.add("dark");
-            break;
-          case AUTO_MODE:
-            if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-              document.documentElement.classList.add("dark");
-            } else {
-              document.documentElement.classList.remove("dark");
-            }
-        }
-
-        const storedHue = localStorage.getItem("hue");
-        const hue = (storedHue && parseInt(storedHue) === configHue) ? storedHue : String(configHue);
-        if (!storedHue || parseInt(storedHue) !== configHue) {
-          localStorage.setItem("hue", String(configHue));
-        }
-        document.documentElement.style.setProperty("--hue", hue);
-
-        let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
-        offset = offset - (offset % 4);
-        document.documentElement.style.setProperty("--banner-height-extend", `${offset}px`);
-        document.documentElement.style.setProperty("--page-width", `${PAGE_WIDTH}rem`);
-        document.documentElement.style.setProperty("--configHue", `${configHue}`);
-        document.documentElement.style.setProperty("--banner-height", `${BANNER_HEIGHT}vh`);
-        document.documentElement.style.setProperty("--banner-height-home", `${BANNER_HEIGHT_HOME}vh`);
-        document.documentElement.style.setProperty("--bannerOffset", bannerOffset);
-      })();
-    </script>
-
     <?php echo $this->PAGE_META; ?>
+
+    <?php $this->need("modules/config-carrier.php"); ?>
+    <script src="<?php $this->options->themeUrl('assets/dist/theme-init.js'); ?>"></script>
 </head>
 
 <body class="min-h-screen transition<?php if ($this->PAGE_TYPE === 'home'): ?> is-home<?php endif; ?><?php if ($_bannerOn): ?> enable-banner<?php endif; ?><?php if ($_bannerMode === 'fullscreen'): ?> banner-fullscreen wallpaper-transparent<?php endif; ?>" data-page-type="<?php echo $this->PAGE_TYPE; ?>" data-overlayscrollbars-initialize>
-    <?php $this->need("modules/config-carrier.php"); ?>
     <?php $this->need("modules/top-row.php"); ?>
 
     <?php if ($_bannerOn): ?>

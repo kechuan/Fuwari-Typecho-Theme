@@ -41,12 +41,15 @@ export default ({ mode }: { mode: string }) => {
       manifest: isProduction,
       minify: isProduction,
       rollupOptions: {
-        input: path.resolve(__dirname, "src/main.ts"),
+        input: {
+          main: path.resolve(__dirname, "src/main.ts"),
+          "theme-init": path.resolve(__dirname, "src/theme-init.ts"),
+        },
         output: {
           entryFileNames: "[name].js",
           chunkFileNames: "[name].js",
           assetFileNames: "[name][extname]",
-          manualChunks(id) {
+          manualChunks(id: string | string[]) {
             if (!id.includes("node_modules")) return;
             if (id.includes("/node_modules/@mermaid-js/parser/")) {
               return "vendor-mermaid-parser";
