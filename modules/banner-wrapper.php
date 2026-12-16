@@ -8,7 +8,7 @@ if ($_bannerSrc && !preg_match('#^https?://#i', $_bannerSrc) && $_bannerSrc[0] !
 $_bannerMode = (string)($this->BANNER_MODE ?? 'banner');
 if ($_bannerMode === 'fullscreen'):
 ?>
-<div id="banner-wrapper" class="fixed inset-0 z-[40] overflow-hidden pointer-events-none">
+<div id="banner-wrapper" class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
     <img src="<?php echo htmlspecialchars($_bannerSrc, ENT_QUOTES); ?>" alt="Fullscreen wallpaper" style="object-position: <?php echo $this->options->bannerPosition; ?> center;" class="h-full w-full object-cover" decoding="async" fetchpriority="high">
     <div class="absolute inset-0 bg-black/30 dark:bg-black/50"></div>
 </div>

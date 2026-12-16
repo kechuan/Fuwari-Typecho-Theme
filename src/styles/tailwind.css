@@ -27,17 +27,18 @@
   }
 
   body.wallpaper-transparent {
-    --card-bg-transparent: rgba(255, 255, 255, var(--card-transparent-opacity, 0.6));
+    --card-bg-transparent: rgba(255, 255, 255, var(--card-transparent-opacity, 0.82));
   }
   :root.dark body.wallpaper-transparent {
-    --card-bg-transparent: rgba(23, 23, 23, var(--card-transparent-opacity, 0.6));
+    --card-bg-transparent: rgba(23, 23, 23, var(--card-transparent-opacity, 0.82));
   }
   body.wallpaper-transparent .card-base,
-  body.wallpaper-transparent .card-base .card-base {
+  body.wallpaper-transparent .card-base .card-base,
+  body.wallpaper-transparent .float-panel,
+  body.wallpaper-transparent #navbar>.absolute,
+  body.wallpaper-transparent #navbar .card-base,
+  body.wallpaper-transparent .btn-card {
     background: var(--card-bg-transparent) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    isolation: isolate;
   }
   body.wallpaper-transparent .float-panel {
     background: var(--card-bg-transparent) !important;
@@ -222,13 +223,10 @@
   }
 }
 
-
-/* 全屏模式（参考 Mizuki）：fixed 壁纸铺满视口
-   必须 ≥ 内容区 z-30 才能被卡片 backdrop-filter 采样，< 导航 z-50 避免盖住导航 */
 body.banner-fullscreen #banner-wrapper {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 40;
+  z-index: 0;
 }
