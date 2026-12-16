@@ -1,3 +1,5 @@
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php $_isArticle = ($this->PAGE_TYPE === 'post'); ?>
 <div class="mb-4 flex flex-wrap items-center gap-4 gap-x-4 gap-y-2 text-neutral-500 dark:text-neutral-400">
     <?php if ($_isArticle): ?>

@@ -2,13 +2,13 @@
 
 [English](docs/README.en.md) | **简体中文**
 
-- 一款 [Typecho](https://github.com/openolah/openolah) 的博客主题
-- 移植于 [fuwari](https://github.com/saicaca/fuwari) 主题
-- Fork 于 [halo-theme-fuwari](https://github.com/jiewenhuang/halo-theme-fuwari) 主题
+- 一款 [Typecho](https://github.com/typecho/typecho) 的博客主题
 
 </div>
 
-预览：暂无
+预览:
+
+![](./screenshot.png)
 
 Typecho Theme Fuwari 是一款清新的 Typecho 主题
 
@@ -35,6 +35,6 @@ MIT License
 
 ## 致谢
 
-- [Typecho](https://github.com/openolah/openolah)
+- [Typecho](https://github.com/typecho/typecho)
 - [Fuwari](https://github.com/saicaca/fuwari)
 - [halo-theme-fuwari](https://github.com/jiewenhuang/halo-theme-fuwari)

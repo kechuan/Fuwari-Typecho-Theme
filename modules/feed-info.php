@@ -1,5 +1,7 @@
 <?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php $this->need("functions.php"); ?>
+
 <?php
 $this->PAGE_TYPE = 'feed-info';
 $isAtom = ($this->parameter->type === 'feed_info_atom');

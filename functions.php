@@ -1,6 +1,21 @@
 <?php
 
-require_once __DIR__ . '/modules/comment-util.php';
+if (!defined('__TYPECHO_ROOT_DIR__')) exit;
+
+require_once('modules/libs/Utils.php');
+require_once('modules/libs/comment.php');
+
+// 如果配置了 __TYPECHO_DEBUG__ 则开启错误显示；否则生产模式下不显示给访客
+if (defined('__TYPECHO_DEBUG__') && __TYPECHO_DEBUG__) {
+    error_reporting(E_ALL);
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+} else {
+    error_reporting(E_ALL);
+    ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
+    ini_set('log_errors', '1');
+}
 
 try {
     if (!\Typecho\Router::get('archives_list')) {
@@ -31,7 +46,7 @@ if (!function_exists('themeInit')) {
         }
         if ('oauth_github' === $archive->parameter->type) {
             // GitHub OAuth 回调: 处理 code → 登录 → 跳回
-            require_once __DIR__ . '/modules/comment-util.php';
+            require_once('modules/libs/comment.php');
             fuwari_comments_oauth($archive);
             exit;
         }
@@ -62,7 +77,7 @@ if (!function_exists('themeInit')) {
         }
 
         /* 评论系统 AJAX / OAuth 端点 */
-        require_once __DIR__ . '/modules/comment-util.php';
+        require_once('modules/libs/comment.php');
         fuwari_comments_dispatch($archive);
 
         /* AJAX 搜索: /search/[keyword]/?ajax=1 返回 JSON */
@@ -265,7 +280,7 @@ if (!function_exists('getAppleTouchIconUrl')) {
     // Apple touch icon / manifest 需要方形位图；自定义图标不是 PNG 时退回默认 PNG
     function getAppleTouchIconUrl($options) {
         $src = trim((string)@$options->faviconSrc);
-        if ($src !== '' && preg_match('#\.png(\?|#|$)#i', $src)) {
+        if ($src !== '' && preg_match('~\.png(?:[?#]|$)~i', $src)) {
             return getFaviconUrl($options);
         }
         return \Typecho\Common::url('assets/images/favicon-light-192.png', $options->themeUrl);

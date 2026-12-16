@@ -1,5 +1,7 @@
 <?php if (!defined('__TYPECHO_ROOT_DIR__')) exit;
-require_once __DIR__ . '/comment-util.php';
+
+require_once('modules/libs/comment.php');
+
 $_cOptions = $this->options;
 $_cUser = $this->user;
 $_cLogin = $_cUser->hasLogin();

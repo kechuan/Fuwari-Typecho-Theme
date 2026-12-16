@@ -1,6 +1,6 @@
-<?php
-$_cover = getCoverUrl($this);
-?>
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
+<?php $_cover = getCoverUrl($this);?>
 <?php $this->PAGE_WC = calcWordCount($this->content); $this->PAGE_RT = calcReadingTime($this->PAGE_WC); ?>
 <div class="card-base onload-animation relative flex w-full flex-col-reverse overflow-hidden rounded-[var(--radius-large)] md:flex-col" style="animation-delay: calc(var(--content-delay) + <?php echo $postIdx; ?> * 50ms); --coverWidth: 28%;">
     <div class="relative pb-6 pl-6 pr-6 pt-6 md:pl-9 md:pr-2 md:pt-7<?php if ($_cover): ?> w-full md:w-[calc(100%_-_var(--coverWidth)_-_12px)]<?php else: ?> w-full md:w-[calc(100%_-_52px_-_12px)]<?php endif; ?>">
@@ -10,9 +10,10 @@ $_cover = getCoverUrl($this);
             <span class="icon-[material-symbols--chevron-right-rounded] absolute hidden -translate-x-1 translate-y-0.5 text-[2rem] text-[var(--primary)] opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100 md:inline"></span>
         </a>
         <?php $this->need("modules/post-meta.php"); ?>
-<?php $_excerpt = trim(preg_replace('/<[^>]+>/', '', $this->excerpt)); ?>
-        <div class="text-75 mb-3.5 pr-4 transition<?php if ($_excerpt): ?> line-clamp-2 md:line-clamp-1<?php endif; ?>">
-            <?php echo $_excerpt; ?>
+        
+
+        <div class="text-75 mb-3.5 pr-4 transition>< line-clamp-2 md:line-clamp-1">
+            <?php if(Utils::isMobile()) $this->excerpt(60); else $this->excerpt(80); ?>
         </div>
         <?php
         $_tagObjs = is_array($this->tags) ? array_slice($this->tags, 0, 3) : [];

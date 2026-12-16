@@ -1,4 +1,5 @@
 <?php if (!defined("__TYPECHO_ROOT_DIR__")) exit; ?>
+
 <?php $this->PAGE_TYPE = "404"; ?>
 <?php ob_start(); ?>
 <meta name="description" content="404 - <?php echo $this->options->title; ?>">

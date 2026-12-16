@@ -1,5 +1,7 @@
 <?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php $this->need("functions.php"); ?>
+
 <?php
 $this->PAGE_TYPE = $this->PAGE_TYPE ?: ($this->is('index') ? 'home' : '');
 $this->PAGE_META = $this->PAGE_META ?? '';

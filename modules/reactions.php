@@ -1,5 +1,7 @@
 <?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php $this->need("functions.php"); ?>
+
 <?php
 $_rc = getReactionsConfig($this->options);
 $_rcCounts = getReactionCounts($this);

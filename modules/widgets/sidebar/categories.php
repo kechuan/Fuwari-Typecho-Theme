@@ -1,3 +1,5 @@
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php $this->widget('Widget_Metas_Category_Rows')->to($_catWidget); ?>
 <?php $_catCount = 0; while ($_catWidget->next()): $_catCount++; endwhile; ?>
 <div data-id="categories" x-data="{ isCollapsed: true }" x-init="isCollapsed = <?php echo $_catCount >= 5 ? 'true' : 'false'; ?>" class="card-base onload-animation pb-4" style="animation-delay: 150ms; --collapsedHeight: 7.5rem">

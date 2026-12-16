@@ -1,4 +1,5 @@
 <?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php
 $_bannerSrc = $this->options->bannerSrc;
 if ($_bannerSrc && !preg_match('#^https?://#i', $_bannerSrc) && $_bannerSrc[0] !== '/') {

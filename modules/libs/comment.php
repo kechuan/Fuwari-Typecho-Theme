@@ -1,7 +1,5 @@
 <?php if (!defined('__TYPECHO_ROOT_DIR__')) exit;
 
-/* 评论系统纯函数库：UA 解析, IP 归属地, 推荐评分, 评论项渲染 */
-
 /* user/options 是 widget 的 protected 属性，独立函数里 $archive->user 走 __get 拿不到，改用单例池 */
 if (!function_exists('fuwari_user')) {
     function fuwari_user() { return \Typecho\Widget::widget('Widget_User'); }
@@ -9,7 +7,7 @@ if (!function_exists('fuwari_user')) {
 if (!function_exists('fuwari_options')) {
     function fuwari_options() { return \Typecho\Widget::widget('Widget_Options'); }
 }
-/* SQL 字符串转义（Db 无公开 API，走适配器） */
+/* SQL 字符串转义;Db 无公开 API，走适配器 */
 if (!function_exists('fuwari_quote')) {
     function fuwari_quote($db, $str) { return $db->getAdapter()->quoteValue((string)$str); }
 }

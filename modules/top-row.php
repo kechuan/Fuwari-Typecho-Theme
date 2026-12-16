@@ -1,3 +1,5 @@
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php
 // Gather nav pages and detect archives page
 $_navList = [];

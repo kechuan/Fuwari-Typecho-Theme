@@ -1,3 +1,5 @@
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <div class="back-to-top-wrapper hidden lg:block">
   <div id="back-to-top-btn" class="back-to-top-btn hide flex items-center overflow-hidden rounded-2xl transition" onclick="backToTop()">
     <button aria-label="Back to Top" class="btn-card h-[3.75rem] w-[3.75rem]">

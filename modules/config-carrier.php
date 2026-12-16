@@ -1,3 +1,5 @@
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <script id="theme-config" type="application/json">
 {
   "siteUrl": "<?php echo rtrim($this->options->siteUrl, '/'); ?>",

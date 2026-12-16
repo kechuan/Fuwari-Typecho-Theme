@@ -1,3 +1,5 @@
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php
 use Typecho\Router;
 $_totalItems = $this->getTotal();

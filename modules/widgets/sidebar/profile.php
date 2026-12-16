@@ -1,3 +1,5 @@
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php
 function _fuwariSocialIcon($url) {
     $host = parse_url($url, PHP_URL_HOST);

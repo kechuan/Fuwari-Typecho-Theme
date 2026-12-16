@@ -1,3 +1,5 @@
+<?php if (!defined('__TYPECHO_ROOT_DIR__')) exit; ?>
+
 <?php $this->widget('Widget_Metas_Category_Rows')->to($_catList); ?>
 <?php while ($_catList->next()): ?>
 <div class="relative ml-3 before:absolute before:left-[-4px] before:top-[11px] before:h-4 before:w-0.5 before:rounded-md before:bg-[var(--primary)]">

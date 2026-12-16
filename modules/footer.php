@@ -1,4 +1,7 @@
 <?php
+
+if (!defined('__TYPECHO_ROOT_DIR__')) exit;
+
 $_icp = $this->options->icpText;
 $_icpLink = $this->options->icpLink;
 $_gongan = $this->options->gonganText;
