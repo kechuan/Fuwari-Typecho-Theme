@@ -30,10 +30,7 @@ if (!function_exists('comment_ensure_tables')) {
                     coid INT NOT NULL PRIMARY KEY, region VARCHAR(64) NOT NULL DEFAULT '',
                     avatar VARCHAR(255) NOT NULL DEFAULT '')",
             ] as $name => $sql) {
-                $r = $db->fetchRow($db->query("SELECT to_regclass('" . $p . $name . "')"));
-                if (!$r || $r['to_regclass'] === null) {
-                    $db->query($sql);
-                }
+                $db->query($sql);
             }
             $done = true;
             return true;

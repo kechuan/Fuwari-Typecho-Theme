@@ -8,7 +8,72 @@ while ($_navPages->next()):
     if (($_navPages->template ?? '') === 'archives.php') $_archivesUrl = $_navPages->permalink;
 endwhile;
 if (!$_archivesUrl) $_archivesUrl = $this->options->siteUrl . 'archives/';
+
+// Derive file storage URL from the current request host (e.g. kechuan.net -> https://file.kechuan.net)
+$_fileStorageFallback = 'https://file.kechuan.dpdns.org';
+$_fileStorageUrl = $_fileStorageFallback;
+foreach (['HTTP_X_FORWARDED_HOST', 'HTTP_HOST'] as $_hostKey) {
+    if (empty($_SERVER[$_hostKey])) continue;
+    $_candidate = strtolower(preg_replace('/:\d+$/', '', trim(explode(',', (string)$_SERVER[$_hostKey])[0])));
+    if (
+        $_candidate !== ''
+        && preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/', $_candidate)
+        && !preg_match('/^\d+(?:\.\d+){3}$/', $_candidate)
+        && !preg_match('/(?:^|\.)altare\.global$/', $_candidate)
+    ) {
+        $_baseHost = preg_replace('/^(?:blog|www)\./', '', $_candidate);
+        $_fileStorageUrl = (strpos($_baseHost, 'file.') === 0)
+            ? ('https://' . $_baseHost)
+            : ('https://file.' . $_baseHost);
+        break;
+    }
+}
+$_fileStorageHref = htmlspecialchars($_fileStorageUrl, ENT_QUOTES, 'UTF-8');
 ?>
+<style id="fuwari-pinned-header-style">
+  #top-row {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    width: 100%;
+    pointer-events: none;
+  }
+  #navbar-wrapper {
+    position: relative !important;
+    top: 0 !important;
+    pointer-events: auto;
+  }
+  #navbar-wrapper.navbar-hidden {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+  #navbar > .card-base {
+    transition: box-shadow 0.25s ease, background-color 0.25s ease, backdrop-filter 0.25s ease;
+  }
+  #top-row.is-pinned-scrolled #navbar > .card-base {
+    background-color: color-mix(in srgb, var(--card-bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.12), 0 1px 0 0 var(--line-color);
+  }
+  .dark #top-row.is-pinned-scrolled #navbar > .card-base {
+    box-shadow: 0 8px 28px -4px rgba(0, 0, 0, 0.42), 0 1px 0 0 var(--line-color);
+  }
+  /* 左侧吸顶分类/标签栏避让 4.5rem 顶栏 + 1rem 间距 */
+  #sidebar-sticky {
+    top: 5.5rem !important;
+  }
+  /* 目录/锚点跳转避让固定顶栏 */
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+  .custom-md :is(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: 5.5rem;
+  }
+</style>
 <div id="top-row" class="pointer-events-none relative z-50 mx-auto max-w-[var(--page-width)] px-0 transition-all duration-700 md:px-4">
   <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
     <div id="navbar" class="onload-animation z-50">
@@ -31,6 +96,12 @@ if (!$_archivesUrl) $_archivesUrl = $this->options->siteUrl . 'archives/';
               <div class="flex items-center"><?php echo $_p['title']; ?></div>
             </a>
           <?php endforeach; ?>
+          <a href="<?php echo $_fileStorageHref; ?>" data-file-storage-link target="_blank" rel="noopener noreferrer" class="btn-plain scale-animation h-11 rounded-lg px-5 font-bold active:scale-95">
+            <div class="flex items-center whitespace-nowrap">
+              文件存储
+              <span class="icon-[tabler--external-link] ml-1 text-[0.9rem] opacity-60"></span>
+            </div>
+          </a>
         </div>
         <div class="flex items-center">
           <div id="search"></div>
@@ -69,9 +140,52 @@ if (!$_archivesUrl) $_archivesUrl = $this->options->siteUrl . 'archives/';
               <span class="icon-[material-symbols--chevron-right-rounded] ml-1 -translate-y-[1px] text-[1.3rem] text-black/[0.2] transition dark:text-white/[0.2]"></span>
             </a>
           <?php endforeach; ?>
+          <a href="<?php echo $_fileStorageHref; ?>" data-file-storage-link target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between gap-8 rounded-lg py-2 pl-3 pr-1 transition hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
+            <div class="font-bold text-black/75 transition group-hover:text-[var(--primary)] group-active:text-[var(--primary)] dark:text-white/75">
+              文件存储
+            </div>
+            <span class="icon-[tabler--external-link] ml-1 -translate-y-[1px] text-[1.05rem] text-black/[0.25] transition dark:text-white/[0.25]"></span>
+          </a>
         </div>
         <div id="display-setting" class="float-panel float-panel-closed absolute right-4 w-80 px-4 py-4 transition-all"></div>
       </div>
     </div>
   </div>
 </div>
+<script>
+(function () {
+  var host = (window.location.hostname || "").toLowerCase();
+  if (
+    host &&
+    /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(host) &&
+    !/^\d+(?:\.\d+){3}$/.test(host) &&
+    !/(?:^|\.)altare\.global$/.test(host)
+  ) {
+    var base = host.replace(/^(?:blog|www)\./, "");
+    var target = (base.indexOf("file.") === 0 ? "https://" : "https://file.") + base;
+    var links = document.querySelectorAll("a[data-file-storage-link]");
+    for (var i = 0; i < links.length; i++) {
+      links[i].setAttribute("href", target);
+    }
+  }
+})();
+(function () {
+  if (window.__fuwariPinnedHeaderInit) return;
+  window.__fuwariPinnedHeaderInit = true;
+  var ticking = false;
+  function sync() {
+    ticking = false;
+    var el = document.getElementById("top-row");
+    if (!el) return;
+    var y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    el.classList.toggle("is-pinned-scrolled", y > 12);
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(sync);
+    }
+  }, { passive: true });
+  sync();
+})();
+</script>
