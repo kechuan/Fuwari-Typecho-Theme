@@ -1,0 +1,160 @@
+================================================================================
+Fuwari-Typecho-Theme 升级合并备忘录：从 tag 0.1 (altare) 迁移至 upstream/main
+================================================================================
+
+记录时间：2026-12-25
+当前生产基线：tag 0.1 (2fd05371d54f1d6ce3411d3ef2eeabbb53177ab4) -> 本地分支 altare (f9a09ce)
+对照上游目标：YxlaGyb/fuwari-ty main (f2a9927ae849a29bdbb3d13a0a84effb40269851, 共领先 10 个 commit)
+当前生产环境：Typecho 1.3.1-rc + SQLite + PHP 8.4 + Nginx (远端无 Node/pnpm，仅有 bun)
+
+说明：
+本文件写给未来的自己/Agent，用于以后决定将主题从 0.1 升到 upstream/main 时，
+按图索骥完成干净移植，避免直接 git merge 踩进重构冲突和线上故障。
+
+--------------------------------------------------------------------------------
+一、总体合并策略（重要：不要直接 git merge！）
+--------------------------------------------------------------------------------
+upstream/main 相对 tag 0.1 做了较大幅度目录与前端重构（62 文件变更，+2697/-584）：
+  - i18n/*.properties 迁移到 i18n/languages/*.properties，并拆出 i18n/i18n.php
+  - modules/comment-util.php 删除，逻辑重命名迁移至 modules/libs/comment.php
+  - 新增 modules/libs/Utils.php；删除 modules/feeds.php、links.php
+  - modules/reactions.php 精简，逻辑移入 src/reactions.ts + src/styles/reactions.css
+  - 新增 Vite 独立入口 src/theme-init.ts -> assets/dist/theme-init.js
+  - 代码高亮改为按需加载 (src/utils/highlight.ts)，Mermaid 改为惰性动态 import
+
+由于我们只在 tag 0.1 上改了 5 个文件，**推荐方案不是直接 merge，而是基于最新
+upstream/main 新切分支再手工/cherry 移植这 5 处改动**（历史最干净，冲突最少）：
+
+  1. 在本地开发机（需要 Node >= 22.12 + pnpm 10.6.5）克隆本仓库：
+       git clone https://github.com/kechuan/Fuwari-Typecho-Theme.git
+       cd Fuwari-Typecho-Theme
+       git remote add upstream https://github.com/YxlaGyb/fuwari-ty.git
+       git fetch upstream main
+  2. 先把当前 altare 的 5 处 diff 导出来做参考：
+       git diff 2fd0537..origin/altare -- modules/top-row.php modules/comment-form.php modules/comment-util.php modules/post-card.php > /tmp/altare-custom.patch
+  3. 基于 upstream/main 切新升级分支（例如 altare-v2，先不要直接覆盖线上 altare）：
+       git checkout -b altare-v2 upstream/main
+  4. 按下方【二、5 处定制逐项移植清单】逐个落盘并修掉上游已知坑。
+  5. 按下方【三、前端重新构建】构建全新的 assets/dist/。
+  6. 备份线上主题与 assets/dist/ 后切换验证，确认无误再将 altare 指向新分支并推送。
+
+--------------------------------------------------------------------------------
+二、5 处定制逐项移植清单（对照 upstream/main @ f2a9927）
+--------------------------------------------------------------------------------
+
+[1] modules/top-row.php（+114/-0）—— 可直接移植，零结构冲突
+  - 上游状态：upstream/main 仍未做固定顶栏，仅在第 1 行新增安全校验：
+      if (!defined('__TYPECHO_ROOT_DIR__')) exit;
+  - 移植动作：
+    1) 保留上游第 1 行的 __TYPECHO_ROOT_DIR__ 检查；
+    2) 在顶部 PHP 区合入 $_fileStorageFallback / $_fileStorageHref 派生逻辑
+       （依次读取 HTTP_X_FORWARDED_HOST、HTTP_HOST，去 blog./www. 前缀，忽略 IP 与
+        *.altare.global，兜底 https://file.kechuan.dpdns.org）；
+    3) 原样合入 <style id="fuwari-pinned-header-style">（固定顶栏 + #sidebar-sticky
+       与 scroll-margin-top 避让）；
+    4) 在桌面端与移动端导航菜单的「文件存储」链接处加入 data-file-storage-link 与
+       href="<?php echo $_fileStorageHref; ?>"；
+    5) 在文件底部原样合入两段内联 <script> IIFE（前端 window.location.hostname 同步
+       修正 + 滚动毛玻璃 is-pinned-scrolled）。
+  - 联动检查：确保 /opt/typecho/switch-domain.sh 里匹配 $_fileStorageFallback 的逻辑
+    仍能命中。
+
+[2] modules/comment-form.php（+160/-2）—— 需适配上游新增的“强制登录”分支
+  - 上游变化（⚠️ 踩坑点 1，commit de60ca6）：
+    upstream/main 新增了「访客评论强制登录」开关：
+      $_cRequireLogin = !empty($_cOptions->commentsRequireLogin);
+    且在 functions.php 的 themeConfig 中**默认开启**！未登录时 L15-L25 只渲染登录提示，
+    原表单移进了 L26-L80 的 else 分支（#comma-mail 仍在 L56）。
+  - 移植动作：
+    1) 在上游 L56 处把 #comma-mail 包进 <div class="comma-mail-wrap"> 并追加
+       <ul id="comma-mail-menu" ...>；
+    2) 把邮箱后缀自动补全的 <style> 与 <script> 放到表单 <?php endif; ?> 之后，
+       输出条件改为：<?php if (!$_cLogin && !$_cRequireLogin): ?>；
+    3) 升级后务必检查 Typecho 后台「外观 -> 设置外观」并确认关闭访客强制登录
+       （或通读 upstream/main 的 functions.php themeConfig 确认默认值），否则游客
+       会被挡在登录门外、邮箱自动补全也不会渲染。
+
+[3] modules/comment-util.php（+1/-4）—— ⚠️ 必改新路径 modules/libs/comment.php（踩坑点 2）
+  - 上游变化：modules/comment-util.php 已被删除，函数迁入 modules/libs/comment.php。
+  - 致命隐患：upstream/main 的 modules/libs/comment.php L31-L34 的
+    comment_ensure_tables() 中**依然保留了 PostgreSQL 专属的 SELECT to_regclass(...)**！
+    在本站 SQLite 数据库上执行会直接报 SQL 语法/函数错误！
+  - 移植动作：
+    打开 modules/libs/comment.php，定位 comment_ensure_tables()（约 L31-L34），
+    删除 to_regclass() 探测分支，改为直接执行 CREATE TABLE IF NOT EXISTS ...
+    （与 0.1 中我们对 comment-util.php 的修复完全一致）。
+
+[4] modules/post-card.php（+1/-1）—— 合并 PHP 8.4 防护 + ⚠️ 顺手修上游 HTML 笔误（踩坑点 3）
+  - 我方改动：L5 将 $postIdx 改为 $postIdx ?? 0（防止 PHP 8.4 Undefined variable）。
+  - 上游变化：
+    1) 上游 L5 依然是 $postIdx，需继续保留 ?? 0；
+    2) 上游 L16 改为按 Utils::isMobile() 区分摘要字数（移动端 60 / 桌面端 80）；
+    3) ⚠️ 上游 L15 存在一处明显的 HTML 属性笔误：
+       class="text-75 mb-3.5 pr-4 transition>< line-clamp-2 md:line-clamp-1"
+       （多出了 ">< "，会直接截断标签导致摘要截断样式失效并在页面输出乱字符）。
+  - 移植动作：保留 L5 的 ?? 0，并把 L15 修正为：
+      class="text-75 mb-3.5 pr-4 transition line-clamp-2 md:line-clamp-1"
+    （升级前先确认上游后续新 commit 是否已经自行修复该笔误）。
+
+[5] assets/images/favicon-light-192.png（binary）—— 直接保留我方图片
+  - 上游变化：该路径仍在且上游未改此图；同时 functions.php 新增了 /favicon.ico、
+    /apple-touch-icon.png 动态路由及 getFaviconUrl() / getAppleTouchIconUrl()，
+    modules/layout.php:31-46 已自动引用。
+  - 移植动作：直接用 altare 分支的自定义 favicon-light-192.png 覆盖回来即可：
+      git checkout origin/altare -- assets/images/favicon-light-192.png
+
+--------------------------------------------------------------------------------
+三、前端构建要求（⚠️ 踩坑点 4：必须重新构建 assets/dist/）
+--------------------------------------------------------------------------------
+1. 为什么不能复用 0.1 的 assets/dist/？
+   - upstream/main 在 vite.config.ts 中新增了第二个入口：
+       "theme-init": "src/theme-init.ts" -> assets/dist/theme-init.js
+   - modules/layout.php:52 直接加载 assets/dist/theme-init.js；同时 reactions 前端逻辑
+     已迁至 src/reactions.ts。沿用旧 dist/ 会导致暗色模式/色相/横幅/点赞异常。
+2. 构建环境与命令（在本地开发机构建，不要在远端容器装整套 Node）：
+   - 要求：Node >= 22.12.0，pnpm 10.6.5（package.json 声明 Vite ^7.1.4；注：上游
+     package.json:158 误拼为 "overwrites"，pnpm 会忽略它并使用标准 Vite 7）。
+   - 命令：
+       pnpm install --frozen-lockfile
+       pnpm build
+   - 检查产物：确认 assets/dist/.vite/manifest.json、assets/dist/theme-init.js、
+     main.js、main.css 以及 Mermaid/Highlight 分包均已生成。
+   - 同步上传：assets/dist/ 被 .gitignore 的 dist/ 规则忽略，不入 Git；构建完后通过
+     scp/rsync 同步到远端 /opt/typecho/usr/themes/fuwari/assets/dist/。
+
+--------------------------------------------------------------------------------
+四、升级前/后核查与回滚清单
+--------------------------------------------------------------------------------
+升级前确认：
+  1. 通读最新 upstream/main 的 functions.php themeConfig()，核对所有新增外观选项默认值
+     （特别是 commentsRequireLogin、favicon/apple-touch-icon、display_errors 等）。
+  2. 备份远端当前可用的主题目录（含 .git 与旧 assets/dist/）：
+       cp -a /opt/typecho/usr/themes/fuwari /tmp/fuwari-backup-0.1
+  3. 备份 SQLite 数据库：
+       sqlite3 /opt/typecho-data/blog.db ".backup /tmp/blog-pre-theme-upgrade.db"
+
+升级后验收：
+  1. PHP 语法全检：find /opt/typecho/usr/themes/fuwari -name "*.php" -exec php -l {} +
+  2. 首页与文章页（同时测 kechuan.net 与 kechuan.dpdns.org）：
+     - 顶栏固定吸顶 + 滚动毛玻璃正常；
+     - 桌面/移动端「文件存储」链接随访问域名动态切换（file.kechuan.net / file.kechuan.dpdns.org）；
+     - 暗色模式切换、主题色相、侧边栏吸顶无遮挡；
+     - 含 Mermaid 图表（如 cid=8/10/11）、代码高亮（bash/nginx/dart/js/php）、表格的文章渲染正常；
+     - 文章摘要卡片（post-card）无截断乱码；
+     - 游客状态打开文章页底部评论区：不被强制登录拦住、邮箱输入框后缀补全正常、提交/点赞在 SQLite 下无报错；
+     - /rss.xml / /atom.xml / /favicon.ico 均 200 OK；
+     - php-fpm 与 nginx 错误日志无新增 PHP Warning/Fatal。
+
+快速回滚（若任一关键项异常）：
+  rm -rf /opt/typecho/usr/themes/fuwari && mv /tmp/fuwari-backup-0.1 /opt/typecho/usr/themes/fuwari
+
+--------------------------------------------------------------------------------
+五、顺带参考：上游 main 与现有 Typecho 1.3.1-rc 兼容性
+--------------------------------------------------------------------------------
+- 与 Typecho 1.3.1-rc 及 admin/custom-fields.php 无冲突（继续使用 cover / views / reactions）。
+- src/utils/highlight.ts 已内置 bash/dart/javascript/nginx/php/python/sql/yaml/json/
+  markdown/powershell/css/typescript/xml，完整覆盖现有文章语种。
+- Mermaid 升级为惰性动态加载（仅存在 .mermaid[data-mermaid-code] 时拉取 chunk），
+  首页性能优于 0.1。
+- modules/feeds.php 已移除，/rss.xml 与 /atom.xml 走 Typecho 原生 feed + fuwari_bufferFeedIcon()
+  注入图标，无需额外 Nginx 规则改动。
