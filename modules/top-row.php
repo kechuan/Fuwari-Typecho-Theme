@@ -9,7 +9,7 @@ while ($_navPages->next()):
 endwhile;
 if (!$_archivesUrl) $_archivesUrl = $this->options->siteUrl . 'archives/';
 
-// Derive file storage URL from validated siteUrl (allowlisted in config.inc.php)
+// Derive file storage URL directly from Typecho dynamic siteUrl
 $_fileStorageFallback = 'https://file.kechuan.dpdns.org';
 $_fileStorageUrl = $_fileStorageFallback;
 $_trustedHost = strtolower((string)(parse_url((string)$this->options->siteUrl, PHP_URL_HOST) ?? ''));
@@ -92,7 +92,7 @@ $_fileStorageHref = htmlspecialchars($_fileStorageUrl, ENT_QUOTES, 'UTF-8');
               <div class="flex items-center"><?php echo $_p['title']; ?></div>
             </a>
           <?php endforeach; ?>
-          <a href="<?php echo $_fileStorageHref; ?>" data-file-storage-link target="_blank" rel="noopener noreferrer" class="btn-plain scale-animation h-11 rounded-lg px-5 font-bold active:scale-95">
+          <a href="<?php echo $_fileStorageHref; ?>" target="_blank" rel="noopener noreferrer" class="btn-plain scale-animation h-11 rounded-lg px-5 font-bold active:scale-95">
             <div class="flex items-center whitespace-nowrap">
               文件存储
               <span class="icon-[tabler--external-link] ml-1 text-[0.9rem] opacity-60"></span>
@@ -136,7 +136,7 @@ $_fileStorageHref = htmlspecialchars($_fileStorageUrl, ENT_QUOTES, 'UTF-8');
               <span class="icon-[material-symbols--chevron-right-rounded] ml-1 -translate-y-[1px] text-[1.3rem] text-black/[0.2] transition dark:text-white/[0.2]"></span>
             </a>
           <?php endforeach; ?>
-          <a href="<?php echo $_fileStorageHref; ?>" data-file-storage-link target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between gap-8 rounded-lg py-2 pl-3 pr-1 transition hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
+          <a href="<?php echo $_fileStorageHref; ?>" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between gap-8 rounded-lg py-2 pl-3 pr-1 transition hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
             <div class="font-bold text-black/75 transition group-hover:text-[var(--primary)] group-active:text-[var(--primary)] dark:text-white/75">
               文件存储
             </div>
@@ -149,22 +149,6 @@ $_fileStorageHref = htmlspecialchars($_fileStorageUrl, ENT_QUOTES, 'UTF-8');
   </div>
 </div>
 <script>
-(function () {
-  var host = (window.location.hostname || "").toLowerCase();
-  if (
-    host &&
-    /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(host) &&
-    !/^\d+(?:\.\d+){3}$/.test(host) &&
-    !/(?:^|\.)altare\.global$/.test(host)
-  ) {
-    var base = host.replace(/^(?:blog|www)\./, "");
-    var target = (base.indexOf("file.") === 0 ? "https://" : "https://file.") + base;
-    var links = document.querySelectorAll("a[data-file-storage-link]");
-    for (var i = 0; i < links.length; i++) {
-      links[i].setAttribute("href", target);
-    }
-  }
-})();
 (function () {
   if (window.__fuwariPinnedHeaderInit) return;
   window.__fuwariPinnedHeaderInit = true;
