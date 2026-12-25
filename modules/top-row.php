@@ -9,24 +9,20 @@ while ($_navPages->next()):
 endwhile;
 if (!$_archivesUrl) $_archivesUrl = $this->options->siteUrl . 'archives/';
 
-// Derive file storage URL from the current request host (e.g. kechuan.net -> https://file.kechuan.net)
+// Derive file storage URL from validated siteUrl (allowlisted in config.inc.php)
 $_fileStorageFallback = 'https://file.kechuan.dpdns.org';
 $_fileStorageUrl = $_fileStorageFallback;
-foreach (['HTTP_X_FORWARDED_HOST', 'HTTP_HOST'] as $_hostKey) {
-    if (empty($_SERVER[$_hostKey])) continue;
-    $_candidate = strtolower(preg_replace('/:\d+$/', '', trim(explode(',', (string)$_SERVER[$_hostKey])[0])));
-    if (
-        $_candidate !== ''
-        && preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/', $_candidate)
-        && !preg_match('/^\d+(?:\.\d+){3}$/', $_candidate)
-        && !preg_match('/(?:^|\.)altare\.global$/', $_candidate)
-    ) {
-        $_baseHost = preg_replace('/^(?:blog|www)\./', '', $_candidate);
-        $_fileStorageUrl = (strpos($_baseHost, 'file.') === 0)
-            ? ('https://' . $_baseHost)
-            : ('https://file.' . $_baseHost);
-        break;
-    }
+$_trustedHost = strtolower((string)(parse_url((string)$this->options->siteUrl, PHP_URL_HOST) ?? ''));
+if (
+    $_trustedHost !== ''
+    && preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/', $_trustedHost)
+    && !preg_match('/^\d+(?:\.\d+){3}$/', $_trustedHost)
+    && !preg_match('/(?:^|\.)altare\.global$/', $_trustedHost)
+) {
+    $_baseHost = preg_replace('/^(?:blog|www)\./', '', $_trustedHost);
+    $_fileStorageUrl = (strpos($_baseHost, 'file.') === 0)
+        ? ('https://' . $_baseHost)
+        : ('https://file.' . $_baseHost);
 }
 $_fileStorageHref = htmlspecialchars($_fileStorageUrl, ENT_QUOTES, 'UTF-8');
 ?>

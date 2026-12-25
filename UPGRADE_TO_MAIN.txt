@@ -48,8 +48,8 @@ upstream/main 新切分支再手工/cherry 移植这 5 处改动**（历史最�
   - 移植动作：
     1) 保留上游第 1 行的 __TYPECHO_ROOT_DIR__ 检查；
     2) 在顶部 PHP 区合入 $_fileStorageFallback / $_fileStorageHref 派生逻辑
-       （依次读取 HTTP_X_FORWARDED_HOST、HTTP_HOST，去 blog./www. 前缀，忽略 IP 与
-        *.altare.global，兜底 https://file.kechuan.dpdns.org）；
+       （直接从 config.inc.php 白名单校验后的 $this->options->siteUrl 派生，去 blog./www.
+        前缀，忽略 IP 与 *.altare.global，兜底 https://file.kechuan.dpdns.org）；
     3) 原样合入 <style id="fuwari-pinned-header-style">（固定顶栏 + #sidebar-sticky
        与 scroll-margin-top 避让）；
     4) 在桌面端与移动端导航菜单的「文件存储」链接处加入 data-file-storage-link 与
